@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.msk.deviceaudit"
-    android:versionCode="14"
-    android:versionName="1.6.4">
+    android:versionCode="15"
+    android:versionName="1.7.0">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
 
@@ -23,7 +23,8 @@
         android:label="MSK Device Audit"
         android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material"
-        android:allowBackup="false">
+        android:allowBackup="false"
+        android:supportsRtl="true">
 
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

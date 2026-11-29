@@ -241,7 +241,7 @@ public class FullDiagnosticsActivity extends Activity {
         String title = (String) steps.get(stepIndex)[0];
         String how = (String) steps.get(stepIndex)[1];
         progressTv.setText("Step " + (stepIndex + 1) + " of " + steps.size() + " \u00b7 " + (deep ? "DEEP" : "QUICK"));
-        stepTitle.setText(title);
+        stepTitle.setText(L.t(this, title));
         if (title.startsWith("Battery")) buildSnapshot();
         else if (title.startsWith("Vibration")) buildVib(how);
         else if (title.startsWith("LED torch")) buildTorch(how);

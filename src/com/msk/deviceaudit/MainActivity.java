@@ -2080,7 +2080,7 @@ public class MainActivity extends Activity {
 
     private Button mkBtn(String str) {
         Button button = new Button(this);
-        button.setText(str);
+        button.setText(com.msk.deviceaudit.hw.L.t(this, str));
         button.setTextSize(12.0f);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
         layoutParams.setMargins(dp(3), 0, dp(3), 0);
@@ -2643,6 +2643,13 @@ public class MainActivity extends Activity {
         Button buttonHw = mkBtn("HARDWARE TEST");
         this.hwBtn = buttonHw;
         buttonHw.setEnabled(false);
+        Button buttonLang = mkBtn("\ud83c\udf10 LANGUAGE / \u092d\u093e\u0937\u093e / \u0632\u0628\u0627\u0646 / \u8bed\u8a00");
+        buttonLang.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                com.msk.deviceaudit.hw.L.showPicker(MainActivity.this);
+            }
+        });
+        linearLayout.addView(buttonLang);
         buttonHw.setOnClickListener(new View.OnClickListener() { // from class: com.msk.deviceaudit.MainActivity.HW
             @Override // android.view.View.OnClickListener
             public void onClick(View view) {

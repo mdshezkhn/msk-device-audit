@@ -83,6 +83,12 @@ public class HardwareTestActivity extends Activity {
         });
         root.addView(bVerdict);
 
+        Button bLang = HwKit.wideBtn(this, "\ud83c\udf10 LANGUAGE / \u092d\u093e\u0937\u093e / \u0632\u0628\u0627\u0646 / \u8bed\u8a00");
+        bLang.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { L.showPicker(HardwareTestActivity.this); }
+        });
+        root.addView(bLang);
+
         live = HwKit.tv(this, "reading sensors...", 12f, 0xFFE8E8E8);
         live.setTypeface(Typeface.MONOSPACE);
         live.setPadding(HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8));

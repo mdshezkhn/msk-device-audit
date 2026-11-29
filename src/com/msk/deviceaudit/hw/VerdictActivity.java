@@ -64,7 +64,7 @@ public class VerdictActivity extends Activity {
         card.addView(score);
 
         TextView grade = new TextView(this);
-        grade.setText(r.grade);
+        grade.setText(L.t(this, r.grade));
         grade.setTextSize(20f);
         grade.setTypeface(Typeface.DEFAULT_BOLD);
         grade.setTextColor(r.gradeColor);

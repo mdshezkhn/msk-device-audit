@@ -54,7 +54,7 @@ public final class HwKit {
     /** Full-width button */
     public static Button wideBtn(Context c, String label) {
         Button b = new Button(c);
-        b.setText(label);
+        b.setText(L.t(c, label));
         b.setTextSize(12f);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(dp(c, 3), dp(c, 3), dp(c, 3), dp(c, 3));
@@ -64,7 +64,7 @@ public final class HwKit {
 
     public static TextView tv(Context c, String text, float size, int color) {
         TextView t = new TextView(c);
-        t.setText(text);
+        t.setText(L.t(c, text));
         t.setTextSize(size);
         t.setTextColor(color);
         return t;
