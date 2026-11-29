@@ -2,12 +2,12 @@
 
 **Offline, privacy-first Android app: security audit + hardware diagnostics.** No analytics, no tracking, no data collection — every check runs on the device.
 
-By Mohammed Shehzad (MSK) · current release: **v1.6.0** (HARDWARE TEST module)
+By Mohammed Shehzad (MSK) · current release: **v1.6.1** (HARDWARE TEST module)
 
 ## Download & install (no build needed)
 
 1. Go to [**Releases**](https://github.com/mdshezkhn/msk-device-audit/releases/latest)
-2. Tap **`MSK-DeviceAudit-v1.6.0.apk`** to download it
+2. Tap **`MSK-DeviceAudit-v1.6.1.apk`** to download it
 3. Open the downloaded file; when Android asks, allow **"Install unknown apps"** for your browser/files app (one-time)
 4. Open **MSK Device Audit** → read the privacy pledge → tap **AGREE**
 
@@ -17,7 +17,7 @@ Upgrading from an earlier version? Just install over it — no uninstall needed 
 
 ## What it does
 
-### Hardware Check (new in v1.6.0)
+### Hardware Check (new in v1.6.1)
 
 Answers real questions about a phone's condition:
 

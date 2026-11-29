@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
     private static final String AUTHORITY = "com.msk.deviceaudit.files";
     private static final SimpleDateFormat TS = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
     static String VER = "1.5.0";
-    private static Engine lastEngine;
+    static Engine lastEngine;
     private Button agreeBtn;
     private Button fixBtn;
     private Button vtBtn;
@@ -1288,7 +1288,7 @@ public class MainActivity extends Activity {
             StringBuilder sb = new StringBuilder();
             sb.append(head());
             sb.append(section("1 · Device baseline & patch status"));
-            sb.append(deviceBaseline());
+            sb.append(safeSection("Device baseline", new java.util.concurrent.Callable<String>() { public String call() { return deviceBaseline(); } }));
             step("device baseline collected");
             sb.append(section("2 · App inventory & stalkerware indicators"));
             List<App> listInventory = inventory();
@@ -1298,25 +1298,29 @@ public class MainActivity extends Activity {
             Map<String, Ioc> map = (Map) objArrLoadIoc[0];
             Map<String, Ioc> map2 = (Map) objArrLoadIoc[1];
             step("indicator DB loaded: " + map.size() + " packages, " + map2.size() + " certificates");
-            sb.append(analyseApps(listInventory, map, map2));
-            ThreatIntel.load(ctx);
-            step("threat verdicts (offline intel pack: " + ThreatIntel.counts() + ")");
-            computeVerdicts();
-            sb.append(verdictSection());
+            sb.append(safeSection("App analysis", new java.util.concurrent.Callable<String>() { public String call() { return analyseApps(listInventory, map, map2); } }));
+            sb.append(safeSection("Threat verdicts", new java.util.concurrent.Callable<String>() { public String call() {
+                ThreatIntel.load(ctx);
+                step("threat verdicts (offline intel pack: " + ThreatIntel.counts() + ")");
+                computeVerdicts();
+                return verdictSection();
+            } }));
             if (VTClient.key(ctx) != null && VTClient.vtAuto(ctx)) {
                 step("VirusTotal scan (opt-in, hash lookups only)");
-                vtScan();
-                sb.append(vtSection());
+                sb.append(safeSection("VirusTotal scan", new java.util.concurrent.Callable<String>() { public String call() {
+                    vtScan();
+                    return vtSection();
+                } }));
             }
             step("app analysis done");
             sb.append(section("3 · Privileged access & special settings"));
-            sb.append(specialChecks(listInventory));
+            sb.append(safeSection("Special checks", new java.util.concurrent.Callable<String>() { public String call() { return specialChecks(listInventory); } }));
             step("special checks done");
             sb.append(section("4 · Network-relevant settings"));
-            sb.append(networkChecks());
+            sb.append(safeSection("Network settings", new java.util.concurrent.Callable<String>() { public String call() { return networkChecks(); } }));
             step("network settings checked");
             sb.append(section("5 · Battery & usage"));
-            sb.append(batteryAndUsage(listInventory));
+            sb.append(safeSection("Battery & usage", new java.util.concurrent.Callable<String>() { public String call() { return batteryAndUsage(listInventory); } }));
             step("battery/usage analysis done");
             sb.append(section("6 · Findings"));
             sb.append(findingsTable());
@@ -1636,16 +1640,41 @@ public class MainActivity extends Activity {
         }
 
         /** Opt-in VirusTotal scan (Tier B). Blocking — run on a background thread. */
+        /** v1.6.1 fail-safe wrapper: a crashing section is skipped + reported, the audit still completes. */
+        String safeSection(String tag, java.util.concurrent.Callable<String> c) {
+            try {
+                return c.call();
+            } catch (Throwable t) {
+                step(tag + " FAILED: " + t);
+                return "<p style='color:#ffb84d'>Section \"" + esc(tag) + "\" could not run on this phone and was skipped: "
+                        + esc(t.toString()) + ". Everything else was audited normally. (Fail-safe added in v1.6.1.)</p>";
+            }
+        }
+
         void vtScan() {
             if (VTClient.key(ctx) == null || lastApps == null) return;
-            int done = 0, flagged = 0;
+            int done = 0, flagged = 0, errs = 0;
+            long deadline = System.currentTimeMillis() + 120000L;
             for (App a : lastApps) {
                 if (a.system) continue;
                 if (!highRisk(a)) continue;
                 String h = a.sha256 != null ? a.sha256 : a.md5;
                 if (h == null) continue;
+                if (System.currentTimeMillis() > deadline) {
+                    status("VirusTotal: time budget reached — " + done + " checked; the rest use cache next run");
+                    break;
+                }
                 VTClient.Result r = VTClient.lookup(ctx, h);
-                if (r.error != null) { a.vtErr = r.error; status("VirusTotal: " + a.pkg + " → " + r.error); continue; }
+                if (r.error != null) {
+                    a.vtErr = r.error; errs++;
+                    if (errs >= 3 && done == 0) {
+                        status("VirusTotal unreachable (" + r.error + ") — scan skipped; your other checks are unaffected");
+                        break;
+                    }
+                    status("VirusTotal: " + a.pkg + " → " + r.error);
+                    continue;
+                }
+                errs = 0;
                 a.vtMal = r.malicious; a.vtTotal = r.total(); a.vtLabel = r.label; a.vtErr = null;
                 done++;
                 if (r.flagged()) flagged++;
@@ -1745,6 +1774,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static String fullTrace(Throwable th) {
+        try {
+            java.io.StringWriter sw = new java.io.StringWriter();
+            th.printStackTrace(new java.io.PrintWriter(sw));
+            return sw.toString();
+        } catch (Throwable ignored) {
+            return th.toString();
+        }
+    }
+
+    private void saveTraceFile(Throwable th) {
+        try {
+            File dir = getExternalFilesDir(null);
+            if (dir == null) dir = getFilesDir();
+            File f = new File(dir, "error_trace_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".txt");
+            FileOutputStream fo = new FileOutputStream(f);
+            fo.write(fullTrace(th).getBytes("UTF-8"));
+            fo.close();
+            logLine("trace saved: " + f.getAbsolutePath());
+        } catch (Throwable ignored) {
+        }
+    }
+
     /* JADX INFO: Access modifiers changed from: private */
     public void doAudit() throws IOException {
         String strRunTmp = "";
@@ -1758,7 +1810,13 @@ public class MainActivity extends Activity {
             });
         } catch (Throwable th) {
             logLine("FATAL: " + th);
-            strRunTmp = "<h2>Audit failed</h2><pre>" + esc(th.toString()) + "</pre>";
+            String trace = fullTrace(th);
+            saveTraceFile(th);
+            String hint = th.toString().contains("SecurityException")
+                    ? "<p style='color:#ffb84d'>A protected phone API refused access mid-audit (vendor restriction). Sections are now fail-safe: re-run the audit — it will skip the failing section and still complete. The full trace has been saved (see below).</p>"
+                    : "<p style='color:#ffb84d'>Unexpected error — full trace saved in the app folder (Android/data/com.msk.deviceaudit/files). Please share it with the developer.</p>";
+            strRunTmp = "<h2>Audit failed (bug, not a verdict)</h2>" + hint
+                    + "<pre style='white-space:pre-wrap'>" + esc(trace) + "</pre>";
         }
         final String strRunAll = strRunTmp;
         engine.tagActions();
@@ -1769,7 +1827,10 @@ public class MainActivity extends Activity {
                 MainActivity.this.lastReportHtml = strRunAll;
                 Engine unused = MainActivity.lastEngine = engine;
                 MainActivity.this.web.loadDataWithBaseURL(null, strRunAll, "text/html", "utf-8", null);
-                MainActivity.this.setStat("Audit complete. " + engine.findingCount + " finding(s). See report below.");
+                boolean failed = strRunAll.contains("Audit failed");
+                MainActivity.this.setStat(failed
+                        ? "AUDIT FAILED — a section crashed (vendor API refused). Trace saved; sections are now fail-safe, so try RUN AUDIT again."
+                        : "Audit complete. " + engine.findingCount + " finding(s). See report below.");
                 MainActivity.this.shareBtn.setEnabled(true);
                 MainActivity.this.pdfBtn.setEnabled(true);
                 MainActivity.this.fixBtn.setEnabled(true ^ engine.findings.isEmpty());
@@ -2194,76 +2255,51 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void showFixer() {
-        if (lastEngine == null) {
+        AppAccessFixer.show(this);
+    }
+
+    /* ==== v1.6.1 guided fix queue: open each selected app's settings page in sequence;
+       BACK from one app auto-opens the next (Android does not allow silent revocation) ==== */
+    java.util.List<String> fixQueue = null;
+    int fixQueueIdx = 0;
+    boolean fixQueueActive = false;
+
+    public void startFixQueue(java.util.List<String> pkgs) {
+        if (pkgs == null || pkgs.isEmpty()) {
+            toast("Tick at least one app first");
             return;
         }
-        ArrayList<Engine.Finding> arrayList = new ArrayList(lastEngine.findings);
-        Collections.sort(arrayList, new Comparator<Engine.Finding>() { // from class: com.msk.deviceaudit.MainActivity.15
-            @Override // java.util.Comparator
-            public int compare(Engine.Finding finding, Engine.Finding finding2) {
-                return MainActivity.sevRank(finding.sev) - MainActivity.sevRank(finding2.sev);
-            }
-        });
-        ScrollView scrollView = new ScrollView(this);
-        LinearLayout linearLayout = new LinearLayout(this);
-        linearLayout.setOrientation(1);
-        int i = (int) (getResources().getDisplayMetrics().density * 12.0f);
-        linearLayout.setPadding(i, i, i, i);
-        linearLayout.setBackgroundColor(-16118510);
-        TextView textView = new TextView(this);
-        textView.setText("Recommended plan - work top to bottom. Tapping FIX opens the SYSTEM dialog; your confirm there is the approval. Re-run the audit when done.");
-        textView.setTextColor(-6519090);
-        textView.setTextSize(13.0f);
-        textView.setPadding(0, 0, 0, i);
-        linearLayout.addView(textView);
-        int i2 = 1;
-        for (final Engine.Finding finding : arrayList) {
-            LinearLayout linearLayout2 = new LinearLayout(this);
-            linearLayout2.setOrientation(1);
-            int i3 = i / 2;
-            linearLayout2.setPadding(i3, i3, i3, i3);
-            linearLayout2.setBackgroundColor(-15328218);
-            LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, -2);
-            layoutParams.setMargins(0, 0, 0, i3);
-            linearLayout2.setLayoutParams(layoutParams);
-            TextView textView2 = new TextView(this);
-            textView2.setText(i2 + ". [" + finding.sev + "] " + finding.label);
-            textView2.setTextColor(sevColor(finding.sev));
-            textView2.setTypeface(null, 1);
-            textView2.setTextSize(14.0f);
-            linearLayout2.addView(textView2);
-            TextView textView3 = new TextView(this);
-            textView3.setText(finding.action);
-            textView3.setTextColor(-2103311);
-            textView3.setTextSize(13.0f);
-            textView3.setPadding(0, i / 4, 0, 0);
-            linearLayout2.addView(textView3);
-            String strFixLabel = fixLabel(finding.actType);
-            if (strFixLabel != null) {
-                Button button = new Button(this);
-                if (finding.acted) {
-                    strFixLabel = strFixLabel + " - opened";
-                }
-                button.setText(strFixLabel);
-                button.setEnabled(!finding.acted);
-                button.setOnClickListener(new View.OnClickListener() { // from class: com.msk.deviceaudit.MainActivity.16
-                    @Override // android.view.View.OnClickListener
-                    public void onClick(View view) {
-                         try { MainActivity.this.runAction(finding); } catch (Exception ex) { }
-                    }
-                });
-                linearLayout2.addView(button);
-            }
-            linearLayout.addView(linearLayout2);
-            i2++;
+        this.fixQueue = pkgs;
+        this.fixQueueIdx = 0;
+        this.fixQueueActive = true;
+        openQueueCurrent();
+    }
+
+    private void openQueueCurrent() {
+        String pkg = fixQueue.get(fixQueueIdx);
+        boolean last = fixQueueIdx == fixQueue.size() - 1;
+        toast("App " + (fixQueueIdx + 1) + " of " + fixQueue.size() + ": " + pkg
+                + (last ? " (last one)" : " — when done press BACK for the next"));
+        try {
+            startActivity(new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + pkg)));
+        } catch (Throwable t) {
+            toast("Cannot open app settings: " + t);
+            fixQueueActive = false;
         }
-        scrollView.addView(linearLayout);
-        new AlertDialog.Builder(this).setTitle("Fix issues").setView(scrollView).setPositiveButton("Close", new DialogInterface.OnClickListener() { // from class: com.msk.deviceaudit.MainActivity.17
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialogInterface, int i4) {
-                dialogInterface.dismiss();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (fixQueueActive && fixQueue != null) {
+            fixQueueIdx++;
+            if (fixQueueIdx >= fixQueue.size()) {
+                fixQueueActive = false;
+                toast("Fix queue finished — RUN AUDIT again to confirm the changes");
+            } else {
+                openQueueCurrent();
             }
-        }).show();
+        }
     }
 
     private void showSideloadList() {
@@ -2644,6 +2680,15 @@ public class MainActivity extends Activity {
         et.setHint(hasKey ? "API key saved (paste to replace)" : "Paste VirusTotal API key");
         et.setTextSize(12.0f);
         ll.addView(et);
+        // v1.6.1: save as you type (VT keys are 64 hex chars; shorter edits don't clobber a saved key)
+        et.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                String k = s.toString().trim();
+                if (k.length() >= 20) VTClient.setKey(MainActivity.this, k);
+            }
+        });
         final CheckBox cb = new CheckBox(this);
         cb.setText("Auto-scan high-risk apps during audit");
         cb.setChecked(VTClient.vtAuto(this));
@@ -2655,9 +2700,34 @@ public class MainActivity extends Activity {
                 if (k.length() > 0) VTClient.setKey(MainActivity.this, k);
                 VTClient.setVtAuto(MainActivity.this, cb.isChecked());
                 setStat(cb.isChecked() ? "VirusTotal auto-scan ON — next RUN AUDIT includes reputation." : "VirusTotal auto-scan off.");
+                toast(cb.isChecked() ? "Saved. VirusTotal is now ACTIVE for the next audit." : "Saved.");
             }
         });
         ll.addView(save);
+        Button testKey = mkBtn("TEST KEY (1 FREE LOOKUP)");
+        testKey.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                String k = et.getText().toString().trim();
+                if (k.length() >= 20) VTClient.setKey(MainActivity.this, k);
+                else if (VTClient.key(MainActivity.this) == null) { toast("Paste a key first (free at virustotal.com)"); return; }
+                toast("Testing key… (up to ~20 s)");
+                new Thread(new Runnable() { @Override public void run() {
+                    // EICAR test file SHA-256 — VirusTotal has it; 1 lookup proves key + network
+                    VTClient.Result r = VTClient.lookup(MainActivity.this,
+                            "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f");
+                    String msg;
+                    if (r.error != null) {
+                        msg = "KEY PROBLEM: " + r.error;
+                        if (r.error.startsWith("network")) msg += " — virustotal.com may be blocked on this network; try another Wi-Fi/VPN";
+                    } else {
+                        msg = "KEY WORKS — VirusTotal answered normally. Auto-scan is ready.";
+                    }
+                    final String m = msg;
+                    MainActivity.this.ui.post(new Runnable() { @Override public void run() { toast(m); setStat(m); } });
+                }}, "vt-keytest").start();
+            }
+        });
+        ll.addView(testKey);
         Button scanNow = mkBtn("SCAN NOW (HIGH-RISK APPS)");
         scanNow.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
