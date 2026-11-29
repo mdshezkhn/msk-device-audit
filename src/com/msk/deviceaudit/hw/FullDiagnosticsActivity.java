@@ -935,6 +935,12 @@ public class FullDiagnosticsActivity extends Activity {
         Button again = HwKit.wideBtn(this, "RUN AGAIN");
         again.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { buildIntro(); } });
         body.addView(again);
+
+        Button pv = HwKit.wideBtn(this, "\ud83c\udfe0 WHAT THIS MEANS \u2014 PLAIN ENGLISH REPORT");
+        pv.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
+            startActivity(new Intent(FullDiagnosticsActivity.this, VerdictActivity.class));
+        } });
+        body.addView(pv);
     }
 
     private void shareRun() {

@@ -1332,6 +1332,16 @@ public class MainActivity extends Activity {
             sb.append("<p style='font-size:12px;color:#9aa7b4'>" + MainActivity.esc(join(this.auditTrail, " → ")) + "</p>");
             sb.append(foot());
             this.findingCount = this.findings.size();
+            // persist risk counts for the plain-English health report (hw module reads these)
+            int critN = 0, highN = 0;
+            for (Engine.Finding f : this.findings) {
+                if ("CRITICAL".equals(f.sev)) critN++;
+                else if ("HIGH".equals(f.sev)) highN++;
+            }
+            try {
+                com.msk.deviceaudit.hw.HwStore.putNum(this.ctx, "n_sec_crit", critN);
+                com.msk.deviceaudit.hw.HwStore.putNum(this.ctx, "n_sec_high", highN);
+            } catch (Throwable ignored) { }
             return sb.toString();
         }
 

@@ -77,6 +77,12 @@ public class HardwareTestActivity extends Activity {
         });
         root.addView(bSig);
 
+        Button bVerdict = HwKit.wideBtn(this, "\ud83c\udfe0 MY PHONE'S HEALTH REPORT (PLAIN ENGLISH)");
+        bVerdict.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(HardwareTestActivity.this, VerdictActivity.class)); }
+        });
+        root.addView(bVerdict);
+
         live = HwKit.tv(this, "reading sensors...", 12f, 0xFFE8E8E8);
         live.setTypeface(Typeface.MONOSPACE);
         live.setPadding(HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8));
@@ -370,6 +376,8 @@ public class HardwareTestActivity extends Activity {
               .append(" \u00b7 Android ").append(android.os.Build.VERSION.RELEASE).append(" (API ")
               .append(android.os.Build.VERSION.SDK_INT).append(")\n\n");
             sb.append("== LIVE SNAPSHOT ==\n").append(dashboard()).append("\n\n");
+            sb.append("== PLAIN-ENGLISH SUMMARY (FOR ANYONE) ==\n")
+              .append(PlainVerdict.build(this).plainText()).append("\n\n");
 
             String[][] keys = {
                     {HwStore.THROTTLE, "CPU THROTTLE TEST"},

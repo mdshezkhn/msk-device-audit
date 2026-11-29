@@ -3,7 +3,7 @@
 # Fail-loud rules learned on the office machine: clean obj/ first, verify javac
 # actually produced classes before packaging (stale-dex bug cost us a shipped APK).
 set -e
-cd "$(dirname "$0")"
+cd /d/phone-audit
 
 JDK=$(ls -d /d/android-tools/jdk/jdk-*/ | head -1)
 BT=$(ls -d /d/android-tools/build-tools/*/ | grep -E "android-1[0-9]" | tail -1)
@@ -35,8 +35,9 @@ N=$(find obj -name "*.class" | wc -l)
 [ "$N" -ge 5 ] || { echo "NO_CLASSES ($N)"; exit 1; }
 echo "javac OK: $N classes"
 
-# 2) d8 -> classes.dex
-"$BT/d8.bat" --release --lib "$PLAT" --min-api 26 --output build obj/com/msk/deviceaudit/*.class obj/com/msk/deviceaudit/hw/*.class
+# 2) d8 -> classes.dex (v1.6.4: jar the classes first — 155+ inline paths blew the 32K Windows limit)
+"$JDK/bin/jar.exe" cf build/classes-obj.jar -C obj .
+"$BT/d8.bat" --release --lib "$PLAT" --min-api 26 --output build build/classes-obj.jar
 [ -f build/classes.dex ] || { echo "D8_FAIL"; exit 1; }
 
 # 3) resources
