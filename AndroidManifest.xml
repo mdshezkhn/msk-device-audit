@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.msk.deviceaudit"
+    android:versionCode="10"
+    android:versionName="1.6.0">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
+
+    <!-- Metadata-only read: package list, permissions, settings. No storage, no contacts, no location, no camera, no microphone. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <!-- Tier B VirusTotal lookups: OPT-IN ONLY. Dormant until the user saves an API key;
+         sends only app SHA-256 identifiers to virustotal.com over HTTPS. Never file bytes. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Hardware Check module (v1.6.0): vibration test. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Hardware Check module: app attribution during idle-drain test.
+         Special Settings grant (same one the security audit already asks for) - never a popup permission. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+
+    <application
+        android:label="MSK Device Audit"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.Material"
+        android:allowBackup="false">
+
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Hardware Check module (v1.6.0): local diagnostics, no new network use. -->
+        <activity android:name=".hw.HardwareTestActivity" android:exported="false" android:label="MSK Hardware Check"/>
+        <activity android:name=".hw.CpuStressActivity" android:exported="false" android:label="CPU Throttle Test"/>
+        <activity android:name=".hw.IdleDrainActivity" android:exported="false" android:label="Idle Drain Test"/>
+        <activity android:name=".hw.ChargingTestActivity" android:exported="false" android:label="Charging Test"/>
+        <activity android:name=".hw.ScreenTestActivity" android:exported="false" android:label="Screen + Touch Test"/>
+        <activity android:name=".hw.QuickTestsActivity" android:exported="false" android:label="Quick Hardware Tests"/>
+
+        <!-- Serves report files to apps the user shares with (content:// only, no direct access) -->
+        <provider
+            android:name=".AuditProvider"
+            android:authorities="com.msk.deviceaudit.files"
+            android:exported="false"
+            android:grantUriPermissions="true"/>
+    </application>
+</manifest>

@@ -1,0 +1,10 @@
+# build artifacts
+obj/
+build/
+*.apk
+*.idsig
+# local signing key - never publish
+msk.jks
+# local test rigs
+vmtest*/
+*.log
