@@ -2,12 +2,12 @@
 
 **Offline, privacy-first Android app: security audit + hardware diagnostics.** No analytics, no tracking, no data collection — every check runs on the device.
 
-By Mohammed Shehzad (MSK) · current release: **v1.7.0** (HARDWARE TEST module)
+By Mohammed Shehzad (MSK) · current release: **v1.7.1** (HARDWARE TEST module)
 
 ## Download & install (no build needed)
 
 1. Go to [**Releases**](https://github.com/mdshezkhn/msk-device-audit/releases/latest)
-2. Tap **`MSK-DeviceAudit-v1.7.0.apk`** to download it
+2. Tap **`MSK-DeviceAudit-v1.7.1.apk`** to download it
 3. Open the downloaded file; when Android asks, allow **"Install unknown apps"** for your browser/files app (one-time)
 4. Open **MSK Device Audit** → read the privacy pledge → tap **AGREE**
 
@@ -17,34 +17,34 @@ Upgrading from an earlier version? Just install over it — no uninstall needed 
 
 ## What it does
 
-### Languages (new in v1.7.0)
+### Languages (new in v1.7.1)
 In-app language picker: English, Hindi, Urdu, Marathi, Chinese, Spanish.
 Tap the LANGUAGE button on the main screen or Hardware Check hub. Urdu is RTL-aware.
 All buttons, labels, headings, test screens, grades and verdict sections translate;
 long diagnostic paragraphs remain English in this release (phase 2).
 
-### My Phone's Health Report - plain English (new in v1.7.0)
+### My Phone's Health Report - plain English (new in v1.7.1)
 One-stop verdict card anyone can read: big score /100 + grade (HEALTHY / MOSTLY HEALTHY /
 NEEDS ATTENTION / PROBLEMS FOUND), "what's working well", numbered "what needs attention"
 items each with a one-tap fix button (find battery app, re-test charger/signal/screen,
 open security audit), shareable text version. Combines hardware + signal + security-audit
 results. Also embedded at the top of the shared TXT report.
-- Fixed in v1.7.0: the v1.6.3 SIGNAL & RF button crashed because the activity was missing
+- Fixed in v1.7.1: the v1.6.3 SIGNAL & RF button crashed because the activity was missing
   from the manifest (dex had the class; the manifest never declared it). Now registered.
 
-### Signal & RF Analysis (new in v1.7.0)
+### Signal & RF Analysis (new in v1.7.1)
 Live cellular + Wi-Fi signal quality (dBm, bars, network type, link speed), a 30-second
 sampling run, COMPARATIVE reference scales, and a physics-based RADIATION EMISSION LEVEL
 estimate (LOW / NORMAL / ELEVATED / HIGH) with practical tips. Honest limits stated in-app:
 apps cannot read real transmit power and SAR is a fixed certification value.
 
-### Full Diagnostic (new in v1.7.0)
+### Full Diagnostic (new in v1.7.1)
 One-click guided test of EVERY part, Dell SupportAssist style:
 - **QUICK TEST (~4 min)** - every part + 2-min cooling check
 - **DEEP ANALYSIS (~15 min)** - everything + 8-min cooling + idle drain + charger check
 Auto-advances step by step; interactive parts (vibration / torch / speaker / screen / touch) ask PASS / FAIL / SKIP. Ends with a per-part verdict table + shareable TXT report.
 
-### Hardware Check (new in v1.7.0)
+### Hardware Check (new in v1.7.1)
 
 Answers real questions about a phone's condition:
 

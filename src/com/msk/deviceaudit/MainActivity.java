@@ -2649,6 +2649,9 @@ public class MainActivity extends Activity {
                 com.msk.deviceaudit.hw.L.showPicker(MainActivity.this);
             }
         });
+        LinearLayout.LayoutParams lpLang = new LinearLayout.LayoutParams(-1, -2);
+        lpLang.setMargins(dp(3), dp(6), dp(3), 0);
+        buttonLang.setLayoutParams(lpLang);
         linearLayout.addView(buttonLang);
         buttonHw.setOnClickListener(new View.OnClickListener() { // from class: com.msk.deviceaudit.MainActivity.HW
             @Override // android.view.View.OnClickListener
