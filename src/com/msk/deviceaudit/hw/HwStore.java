@@ -20,6 +20,7 @@ public final class HwStore {
     public static final String TONE = "tone";
     public static final String SENSORS = "sensors";
     public static final String NFC = "nfc";
+    public static final String SIGNAL = "signal";
     public static final String VERDICT = "verdict";
 
     public static final String N_IDLE_MA = "n_idle_ma";
@@ -34,6 +35,9 @@ public final class HwStore {
     public static final String N_BATT_HEALTH = "n_batt_health";
     public static final String N_CYCLES = "n_cycles";
     public static final String N_SENSORS = "n_sensors";
+    public static final String N_CELL_DBM = "n_cell_dbm";
+    public static final String N_WIFI_RSSI = "n_wifi_rssi";
+    public static final String N_RAD = "n_rad";
 
     private HwStore() {}
 

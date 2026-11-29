@@ -2,12 +2,12 @@
 
 **Offline, privacy-first Android app: security audit + hardware diagnostics.** No analytics, no tracking, no data collection — every check runs on the device.
 
-By Mohammed Shehzad (MSK) · current release: **v1.6.2** (HARDWARE TEST module)
+By Mohammed Shehzad (MSK) · current release: **v1.6.3** (HARDWARE TEST module)
 
 ## Download & install (no build needed)
 
 1. Go to [**Releases**](https://github.com/mdshezkhn/msk-device-audit/releases/latest)
-2. Tap **`MSK-DeviceAudit-v1.6.2.apk`** to download it
+2. Tap **`MSK-DeviceAudit-v1.6.3.apk`** to download it
 3. Open the downloaded file; when Android asks, allow **"Install unknown apps"** for your browser/files app (one-time)
 4. Open **MSK Device Audit** → read the privacy pledge → tap **AGREE**
 
@@ -17,13 +17,19 @@ Upgrading from an earlier version? Just install over it — no uninstall needed 
 
 ## What it does
 
-### Full Diagnostic (new in v1.6.2)
+### Signal & RF Analysis (new in v1.6.3)
+Live cellular + Wi-Fi signal quality (dBm, bars, network type, link speed), a 30-second
+sampling run, COMPARATIVE reference scales, and a physics-based RADIATION EMISSION LEVEL
+estimate (LOW / NORMAL / ELEVATED / HIGH) with practical tips. Honest limits stated in-app:
+apps cannot read real transmit power and SAR is a fixed certification value.
+
+### Full Diagnostic (new in v1.6.3)
 One-click guided test of EVERY part, Dell SupportAssist style:
 - **QUICK TEST (~4 min)** - every part + 2-min cooling check
 - **DEEP ANALYSIS (~15 min)** - everything + 8-min cooling + idle drain + charger check
 Auto-advances step by step; interactive parts (vibration / torch / speaker / screen / touch) ask PASS / FAIL / SKIP. Ends with a per-part verdict table + shareable TXT report.
 
-### Hardware Check (new in v1.6.2)
+### Hardware Check (new in v1.6.3)
 
 Answers real questions about a phone's condition:
 

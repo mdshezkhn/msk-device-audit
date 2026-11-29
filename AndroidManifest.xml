@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.msk.deviceaudit"
-    android:versionCode="12"
-    android:versionName="1.6.2">
+    android:versionCode="13"
+    android:versionName="1.6.3">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
 
@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Hardware Check module (v1.6.0): vibration test. -->
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Hardware Check module (v1.6.3): signal & RF analysis. NORMAL permission - no prompt. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <!-- Hardware Check module: app attribution during idle-drain test.
          Special Settings grant (same one the security audit already asks for) - never a popup permission. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>

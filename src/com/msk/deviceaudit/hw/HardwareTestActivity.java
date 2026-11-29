@@ -71,6 +71,12 @@ public class HardwareTestActivity extends Activity {
         });
         root.addView(bFull);
 
+        Button bSig = HwKit.wideBtn(this, "\ud83d\udcf6 SIGNAL & RF ANALYSIS (30s)");
+        bSig.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(HardwareTestActivity.this, SignalActivity.class)); }
+        });
+        root.addView(bSig);
+
         live = HwKit.tv(this, "reading sensors...", 12f, 0xFFE8E8E8);
         live.setTypeface(Typeface.MONOSPACE);
         live.setPadding(HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8));
@@ -204,6 +210,7 @@ public class HardwareTestActivity extends Activity {
                 {HwStore.TONE, "Speaker"},
                 {HwStore.SENSORS, "Sensors"},
                 {HwStore.NFC, "NFC"},
+                {HwStore.SIGNAL, "Signal/RF"},
         };
         for (String[] k : keys) {
             String line = HwStore.shortLine(this, k[0]);
@@ -306,6 +313,13 @@ public class HardwareTestActivity extends Activity {
             if (cov >= 0 && cov < 99.5f)
                 out.add(new String[]{"HIGH", String.format(java.util.Locale.US, "Touch grid coverage only %.0f%% - unresponsive touch zone(s) detected.", cov)});
         }
+
+        // signal/radiation tie-in (v1.6.3): weak coverage = modem at high power = drain + warmth
+        String rad = HwStore.get(this, HwStore.N_RAD);
+        if ("HIGH".equals(rad))
+            out.add(new String[]{"MEDIUM", "Signal/RF: modem transmits near maximum (very weak coverage). Expect extra battery drain and warmth near the top edge - move near a window or enable Wi-Fi calling."});
+        else if ("ELEVATED".equals(rad))
+            out.add(new String[]{"LOW", "Signal/RF: weak coverage raises transmit power above normal - faster battery drain in those spots."});
 
         // live snapshot numbers, refreshed for the report
         if (!Float.isNaN(t)) HwStore.putNum(c, HwStore.N_BATT_TEMP, t);
