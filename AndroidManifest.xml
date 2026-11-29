@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.msk.deviceaudit"
-    android:versionCode="11"
-    android:versionName="1.6.1">
+    android:versionCode="12"
+    android:versionName="1.6.2">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
 
@@ -37,6 +37,7 @@
         <activity android:name=".hw.ChargingTestActivity" android:exported="false" android:label="Charging Test"/>
         <activity android:name=".hw.ScreenTestActivity" android:exported="false" android:label="Screen + Touch Test"/>
         <activity android:name=".hw.QuickTestsActivity" android:exported="false" android:label="Quick Hardware Tests"/>
+        <activity android:name=".hw.FullDiagnosticsActivity" android:exported="false" android:label="Full Diagnostic"/>
 
         <!-- Serves report files to apps the user shares with (content:// only, no direct access) -->
         <provider

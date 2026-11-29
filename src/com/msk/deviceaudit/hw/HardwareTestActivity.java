@@ -65,6 +65,12 @@ public class HardwareTestActivity extends Activity {
         hint.setPadding(0, 0, 0, HwKit.dp(this, 8));
         root.addView(hint);
 
+        Button bFull = HwKit.wideBtn(this, "\u25b6 FULL DIAGNOSTIC \u2014 ONE CLICK (QUICK / DEEP)");
+        bFull.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startActivity(new Intent(HardwareTestActivity.this, FullDiagnosticsActivity.class)); }
+        });
+        root.addView(bFull);
+
         live = HwKit.tv(this, "reading sensors...", 12f, 0xFFE8E8E8);
         live.setTypeface(Typeface.MONOSPACE);
         live.setPadding(HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8), HwKit.dp(this, 8));
